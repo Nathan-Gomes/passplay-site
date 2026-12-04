@@ -114,8 +114,11 @@ def validate_page(path: Path) -> list[str]:
             errors.append(f"external link must use rel=\"noopener\": {href}")
         if not href or parsed.scheme or parsed.netloc:
             continue
-        target = path if not parsed.path else path.parent / unquote(parsed.path)
-        if not target.exists():
+        local_path = unquote(parsed.path)
+        target = path.parent / local_path if local_path else path
+        if local_path.endswith("/") or target.is_dir():
+            target = target / "index.html"
+        if not target.is_file():
             errors.append(f"local link does not exist: {href}")
             continue
         if parsed.fragment and target.suffix.lower() in {".htm", ".html"}:

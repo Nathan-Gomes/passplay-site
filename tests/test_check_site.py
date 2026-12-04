@@ -63,6 +63,29 @@ class SiteValidationTests(unittest.TestCase):
             ],
         )
 
+    def test_directory_links_resolve_to_index_pages(self) -> None:
+        (self.root / "help").mkdir()
+        self.write("help/index.html", page('<section id="contact"></section>'))
+        source = self.write(
+            "index.html",
+            page('<section id="faq"></section><a href="./#faq">FAQ</a>'
+                 '<a href="help/#contact">Contact</a><a href="help/#missing">Missing</a>'),
+        )
+
+        self.assertEqual(validate_page(source), ["local link fragment does not exist: help/#missing"])
+
+    def test_rejects_directory_link_without_index_page(self) -> None:
+        (self.root / "help").mkdir()
+        self.write("privacy.html", page(""))
+        source = self.write(
+            "index.html", page('<a href="help/">Help</a><a href="privacy.html/">Privacy</a>')
+        )
+
+        self.assertEqual(
+            validate_page(source),
+            ["local link does not exist: help/", "local link does not exist: privacy.html/"],
+        )
+
     def test_rejects_duplicate_ids(self) -> None:
         source = self.write(
             "index.html",

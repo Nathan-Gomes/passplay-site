@@ -19,4 +19,5 @@ python3 scripts/check_site.py
 ```
 
 The check verifies canonical and social metadata, primary headings, accessibility landmarks,
-skip links, unique element IDs, and local links, including same-page and cross-page fragments.
+skip links, unique element IDs, and local links. Directory links resolve to `index.html`
+before the validator checks any fragment.
